@@ -1,0 +1,6 @@
+$out_root/
+{
+  include libmeshoptimizer/
+}
+
+export $out_root/libmeshoptimizer/$import.target

@@ -1,0 +1,41 @@
+intf_libs = # Interface dependencies.
+impl_libs = # Implementation dependencies.
+#import xxxx_libs += libhello%lib{hello}
+
+lib{meshoptimizer}: {hxx cxx}{**} $impl_libs $intf_libs
+
+# Build options.
+#
+cxx.poptions =+ "-I$out_root" "-I$src_root"
+
+#obja{*}: cxx.poptions += -DLIBMESHOPTIMIZER_STATIC_BUILD
+#objs{*}: cxx.poptions += -DLIBMESHOPTIMIZER_SHARED_BUILD
+
+# Export options.
+#
+lib{meshoptimizer}:
+{
+  cxx.export.poptions = "-I$out_root" "-I$src_root"
+  cxx.export.libs = $intf_libs
+}
+
+#liba{meshoptimizer}: cxx.export.poptions += -DLIBMESHOPTIMIZER_STATIC
+#libs{meshoptimizer}: cxx.export.poptions += -DLIBMESHOPTIMIZER_SHARED
+
+# For pre-releases use the complete version to make sure they cannot
+# be used in place of another pre-release or the final version. See
+# the version module for details on the version.* variable values.
+#
+if $version.pre_release
+  lib{meshoptimizer}: bin.lib.version = "-$version.project_id"
+else
+  lib{meshoptimizer}: bin.lib.version = "-$version.major.$version.minor"
+
+# Install into the libmeshoptimizer/ subdirectory of, say, /usr/include/
+# recreating subdirectories.
+#
+hxx{*}:
+{
+  install         = include/libmeshoptimizer/
+  install.subdirs = true
+}
