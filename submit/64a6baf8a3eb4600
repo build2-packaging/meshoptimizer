@@ -1,0 +1,7 @@
+: 1
+name: libmeshoptimizer
+version: 1.2.0
+language: c++
+project: meshoptimizer
+summary: Mesh optimization and simplification C++ library
+license: MIT; MIT License.
