@@ -6,21 +6,39 @@ lib{meshoptimizer}: {hxx cxx}{**} $impl_libs $intf_libs
 
 # Build options.
 #
-cxx.poptions =+ "-I$out_root" "-I$src_root"
+# Upstream includes its own header unqualified (#include "meshoptimizer.h"),
+# so, unlike the generated default, the search path points at this
+# subdirectory (out_base/src_base) rather than the package root.
+#
+cxx.poptions =+ "-I$out_base" "-I$src_base"
 
-#obja{*}: cxx.poptions += -DLIBMESHOPTIMIZER_STATIC_BUILD
-#objs{*}: cxx.poptions += -DLIBMESHOPTIMIZER_SHARED_BUILD
+# Match upstream's CMakeLists.txt symbol export scheme for
+# MESHOPT_BUILD_SHARED_LIBS.
+#
+objs{*}: cxx.poptions += -DMESHOPTIMIZER_ALLOC_EXPORT
+
+if ($cxx.target.class == 'windows')
+  objs{*}: cxx.poptions += '-DMESHOPTIMIZER_API=__declspec(dllexport)'
+else
+  objs{*}: cxx.poptions += '-DMESHOPTIMIZER_API=__attribute__((visibility("default")))'
+
+if ($cxx.class == 'gcc')
+  objs{*}: cxx.coptions += -fvisibility=hidden -fvisibility-inlines-hidden
 
 # Export options.
 #
 lib{meshoptimizer}:
 {
-  cxx.export.poptions = "-I$out_root" "-I$src_root"
+  cxx.export.poptions = "-I$out_base" "-I$src_base"
   cxx.export.libs = $intf_libs
 }
 
-#liba{meshoptimizer}: cxx.export.poptions += -DLIBMESHOPTIMIZER_STATIC
-#libs{meshoptimizer}: cxx.export.poptions += -DLIBMESHOPTIMIZER_SHARED
+libs{meshoptimizer}: cxx.export.poptions += -DMESHOPTIMIZER_ALLOC_EXPORT
+
+if ($cxx.target.class == 'windows')
+  libs{meshoptimizer}: cxx.export.poptions += '-DMESHOPTIMIZER_API=__declspec(dllimport)'
+else
+  libs{meshoptimizer}: cxx.export.poptions += '-DMESHOPTIMIZER_API=__attribute__((visibility("default")))'
 
 # For pre-releases use the complete version to make sure they cannot
 # be used in place of another pre-release or the final version. See
@@ -31,11 +49,11 @@ if $version.pre_release
 else
   lib{meshoptimizer}: bin.lib.version = "-$version.major.$version.minor"
 
-# Install into the libmeshoptimizer/ subdirectory of, say, /usr/include/
-# recreating subdirectories.
+# Upstream includes the header unqualified (<meshoptimizer.h>) and
+# installs it directly into include/, not a library subdirectory.
 #
 hxx{*}:
 {
-  install         = include/libmeshoptimizer/
+  install         = include/
   install.subdirs = true
 }
