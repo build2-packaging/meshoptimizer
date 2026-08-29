@@ -1,34 +1,28 @@
-#include <sstream>
-#include <stdexcept>
-
-#include <libmeshoptimizer/meshoptimizer.h>
+#include <meshoptimizer.h>
 
 #undef NDEBUG
 #include <cassert>
 
+static_assert (MESHOPTIMIZER_VERSION == 1020, "unexpected meshoptimizer version");
+
 int main ()
 {
-  using namespace std;
-  using namespace meshoptimizer;
-
-  // Basics.
+  // A single triangle.
   //
-  {
-    ostringstream o;
-    say_hello (o, "World");
-    assert (o.str () == "Hello, World!\n");
-  }
+  unsigned int indices[3] = {0, 1, 2};
+  unsigned int optimized[3];
 
-  // Empty name.
+  meshopt_optimizeVertexCache (optimized, indices, 3, 3);
+
+  // The vertex cache optimizer only reorders indices; all three original
+  // indices must still be present in the result.
   //
-  try
+  bool has0 = false, has1 = false, has2 = false;
+  for (unsigned int i : optimized)
   {
-    ostringstream o;
-    say_hello (o, "");
-    assert (false);
+    has0 = has0 || i == 0;
+    has1 = has1 || i == 1;
+    has2 = has2 || i == 2;
   }
-  catch (const invalid_argument& e)
-  {
-    assert (e.what () == string ("empty name"));
-  }
+  assert (has0 && has1 && has2);
 }
